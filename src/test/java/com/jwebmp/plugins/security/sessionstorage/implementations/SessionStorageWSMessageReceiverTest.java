@@ -107,4 +107,62 @@ class SessionStorageWSMessageReceiverTest {
             assertTrue(CallScopeFixture.published().isEmpty());
         });
     }
+
+    private static final java.util.List<Object> TAMPERED_KEYS = java.util.Arrays.asList("Everyone", "../../admin", "", "   ", "not-a-uuid", "1-1-1-1-1",
+            UUID.randomUUID() + "x", "{" + UUID.randomUUID() + "}", "١٢٣٤٥٦٧٨-1234-1234-1234-123456789abc",
+            42, true, java.util.List.of("a"), Map.of("a", "b"), null);
+
+    @Test
+    void aKeyThatIsNotAUuidIsNeverJoinedAsABroadcastGroupAndTheTabIsIssuedAFreshOne() throws Exception {
+        for (String name : new String[] {SESSION_STORAGE_TAB_KEY, SESSION_STORAGE_PARAMETER_KEY}) {
+            for (Object tampered : TAMPERED_KEYS) {
+                CallScopeFixture.inCallScope(() -> {
+                    Map<String, Object> storage = new HashMap<>();
+                    storage.put(name, tampered);
+
+                    receive(message(storage));
+
+                    String what = name + "=" + tampered;
+                    assertIssuedOneNewKey();
+                    assertNotEquals(String.valueOf(tampered), issuedTabKey().toString(), "a client supplied name must never become a broadcast group: " + what);
+                });
+            }
+        }
+    }
+
+    @Test
+    void aUpperCaseKeyIsTheSameIdentityAsTheLowerCaseOneIssued() throws Exception {
+        CallScopeFixture.inCallScope(() -> {
+            receive(message(new HashMap<>(Map.of(SESSION_STORAGE_TAB_KEY, UUID.randomUUID().toString().toUpperCase()))));
+
+            assertNull(issuedTabKey());
+            assertTrue(CallScopeFixture.published().isEmpty(), "a recognised key is not replaced");
+        });
+    }
+
+    @Test
+    void theTabKeyWinsOverTheLegacyKeyAndAnInvalidTabKeyFallsBackToIssuingOne() throws Exception {
+        CallScopeFixture.inCallScope(() -> {
+            Map<String, Object> storage = new HashMap<>();
+            storage.put(SESSION_STORAGE_TAB_KEY, UUID.randomUUID().toString());
+            storage.put(SESSION_STORAGE_PARAMETER_KEY, "Everyone");
+
+            receive(message(storage));
+
+            assertNull(issuedTabKey(), "the valid tab key is kept and nothing is issued");
+            assertTrue(CallScopeFixture.published().isEmpty());
+        });
+    }
+
+    @Test
+    void messagesWithoutADataMapDoNotFailTheSocketOrIssueAKey() throws Exception {
+        CallScopeFixture.inCallScope(() -> {
+            WebSocketMessageReceiver<?> message = new WebSocketMessageReceiver<>("SessionStorage", null);
+
+            assertDoesNotThrow(() -> receive(message));
+
+            assertNull(issuedTabKey());
+            assertTrue(CallScopeFixture.published().isEmpty());
+        });
+    }
 }

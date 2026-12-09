@@ -31,7 +31,7 @@ class SessionStorageBootContractTest {
         CallScopeFixture.inCallScope(() -> {
             // an unrecognised field name would be treated as "no session storage" and a new tab key would be pushed
             Map<String, Object> known = new HashMap<>();
-            known.put(SESSION_STORAGE_TAB_KEY, "tab-known");
+            known.put(SESSION_STORAGE_TAB_KEY, java.util.UUID.randomUUID().toString());
             Map<String, Object> data = new HashMap<>();
             data.put(payloadField, known);
 

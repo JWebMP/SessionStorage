@@ -59,15 +59,13 @@ public class SessionStorageWSMessageReceiver
                                 if (o == null) {
                                     o = localStorage.get(SESSION_STORAGE_PARAMETER_KEY);
                                 }
-                                String sessionKey = null;
-                                if (o == null) {
+                                String sessionKey = validKey(o);
+                                if (sessionKey == null) {
                                     sessionKey = UUID.randomUUID().toString();
                                     AjaxResponse<?> newKey = new AjaxResponse<>();
                                     newKey.getSessionStorage().put(SESSION_STORAGE_TAB_KEY, sessionKey);
                                     callScopeProperties.getProperties().put(SESSION_STORAGE_TAB_KEY, sessionKey);
                                     socket.broadcastMessage(sessionKey, newKey.toString());
-                                } else {
-                                    sessionKey = o.toString();
                                 }
                                 socket.addToGroup(sessionKey);
                                 SessionStorageWSMessageReceiver.log.log(
@@ -90,5 +88,28 @@ public class SessionStorageWSMessageReceiver
                     }
                 })
                 .replaceWithVoid();
+    }
+
+    /**
+     * The key a browser sends back only counts when it is a canonical UUID, the form this plugin issues. The key
+     * becomes the name of a socket broadcast group, so anything else (another group's name, a number, a nested
+     * object, blank text) must not be joined; the caller then treats the browser as one without a key and issues it
+     * a fresh one, which overwrites the bad value in its storage.
+     *
+     * @param value the entry the browser sent
+     * @return the lower-case canonical UUID text, or null when the entry is not a UUID
+     */
+    static String validKey(Object value) {
+        if (!(value instanceof String text) || text.length() != 36) {
+            return null;
+        }
+        for (int i = 0; i < 36; i++) {
+            char c = text.charAt(i);
+            boolean dash = i == 8 || i == 13 || i == 18 || i == 23;
+            if (dash ? c != '-' : (c > 127 || Character.digit(c, 16) < 0)) {
+                return null;
+            }
+        }
+        return UUID.fromString(text).toString();
     }
 }
