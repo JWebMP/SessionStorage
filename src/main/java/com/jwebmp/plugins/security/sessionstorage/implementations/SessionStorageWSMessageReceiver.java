@@ -71,7 +71,7 @@ public class SessionStorageWSMessageReceiver
                         }
                     } catch (Exception e) {
                         SessionStorageWSMessageReceiver.log.log(
-                                Level.WARNING, "Unable to check for local storage key", e);
+                                Level.WARNING, "Unable to check for session storage key", e);
                     }
                 })
                 .replaceWithVoid();

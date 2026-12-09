@@ -48,18 +48,18 @@ public class SessionStoragePageConfigurator implements IPageConfigurator<Session
     }
 
     /**
-     * If this page should be rendered with dynamic local storage support
+     * If this page is rendered with session (per-tab) storage support
      *
-     * @return
+     * @return true when session storage support is rendered
      */
     public boolean isSessionStorage() {
         return sessionStorage;
     }
 
     /**
-     * If the page should be rendered with dynamic local storage support. This renders a default page that is then fetched from the server to support cordova applications
+     * Sets whether the page is rendered with session (per-tab) storage support
      *
-     * @param sessionStorage
+     * @param sessionStorage true to render the page with session storage support
      */
     public void setSessionStorage(boolean sessionStorage) {
         this.sessionStorage = sessionStorage;
