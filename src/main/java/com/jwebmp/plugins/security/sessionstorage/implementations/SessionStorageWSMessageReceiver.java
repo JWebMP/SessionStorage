@@ -18,6 +18,17 @@ import java.util.logging.Level;
 import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_PARAMETER_KEY;
 import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_TAB_KEY;
 
+/**
+ * Issues and recognises the per-tab session key.
+ * <p>
+ * Key contract: the server pushes a new key to the browser as {@code {"sessionStorage": {"sessionkey": "<uuid>"}}}
+ * ({@link com.jwebmp.interception.services.StaticStrings#SESSION_STORAGE_TAB_KEY}) and the browser client simply
+ * mirrors every pushed entry into {@code window.sessionStorage} under the same name. It then sends its whole
+ * {@code window.sessionStorage} back with every message, so the key returns as {@code sessionkey}. Nothing in the
+ * client renames it, therefore the receiver has to read {@code sessionkey}. The older
+ * {@link com.jwebmp.interception.services.StaticStrings#SESSION_STORAGE_PARAMETER_KEY} ({@code sessionid}) is still
+ * accepted as a fallback for callers that supply it themselves.
+ */
 @Log
 public class SessionStorageWSMessageReceiver
         implements IWebSocketMessageReceiver<Void, SessionStorageWSMessageReceiver> {
@@ -42,8 +53,12 @@ public class SessionStorageWSMessageReceiver
                         CallScopeProperties callScopeProperties = IGuiceContext.get(CallScopeProperties.class);
                         if (map.containsKey("sessionStorage")) {
                             Map<String, Object> localStorage = (Map<String, Object>) map.get("sessionStorage");
-                            if (localStorage.containsKey(SESSION_STORAGE_PARAMETER_KEY)) {
-                                Object o = localStorage.get(SESSION_STORAGE_PARAMETER_KEY);
+                            if (localStorage.containsKey(SESSION_STORAGE_TAB_KEY)
+                                    || localStorage.containsKey(SESSION_STORAGE_PARAMETER_KEY)) {
+                                Object o = localStorage.get(SESSION_STORAGE_TAB_KEY);
+                                if (o == null) {
+                                    o = localStorage.get(SESSION_STORAGE_PARAMETER_KEY);
+                                }
                                 String sessionKey = null;
                                 if (o == null) {
                                     sessionKey = UUID.randomUUID().toString();

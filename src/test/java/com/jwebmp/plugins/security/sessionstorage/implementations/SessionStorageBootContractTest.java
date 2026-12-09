@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_PARAMETER_KEY;
 import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_TAB_KEY;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,7 +31,7 @@ class SessionStorageBootContractTest {
         CallScopeFixture.inCallScope(() -> {
             // an unrecognised field name would be treated as "no session storage" and a new tab key would be pushed
             Map<String, Object> known = new HashMap<>();
-            known.put(SESSION_STORAGE_PARAMETER_KEY, "tab-known");
+            known.put(SESSION_STORAGE_TAB_KEY, "tab-known");
             Map<String, Object> data = new HashMap<>();
             data.put(payloadField, known);
 

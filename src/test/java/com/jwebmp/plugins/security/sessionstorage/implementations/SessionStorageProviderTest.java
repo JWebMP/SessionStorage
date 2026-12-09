@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_PARAMETER_KEY;
+import static com.jwebmp.interception.services.StaticStrings.SESSION_STORAGE_TAB_KEY;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Resolves the {@code @Named("sessionstorage")} bindings the way application code injects them. */
@@ -47,8 +48,10 @@ class SessionStorageProviderTest {
             String generated = IGuiceContext.get(STRING_KEY);
 
             assertDoesNotThrow(() -> UUID.fromString(generated));
-            assertEquals(generated, call.getSessionStorage().get(SESSION_STORAGE_PARAMETER_KEY));
-            assertEquals(generated, response.getSessionStorage().get(SESSION_STORAGE_PARAMETER_KEY));
+            assertEquals(generated, call.getSessionStorage().get(SESSION_STORAGE_TAB_KEY));
+            // the browser stores the name that is pushed, and sends that name back on the next call
+            assertEquals(generated, response.getSessionStorage().get(SESSION_STORAGE_TAB_KEY));
+            assertFalse(response.getSessionStorage().containsKey(SESSION_STORAGE_PARAMETER_KEY));
             assertEquals(UUID.fromString(generated), IGuiceContext.get(UUID_KEY), "both bindings agree on one identity");
         });
     }
